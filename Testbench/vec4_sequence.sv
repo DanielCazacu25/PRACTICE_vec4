@@ -25,6 +25,7 @@ class vec4_sequence extends uvm_sequence #(vec4_wr_itm);
 
             if(!wr_itm.randomize())
                 `uvm_error(get_type_name(),"Error while trying to randomize")
+            `uvm_info(get_type_name(),$sformatf("in_a = %0p | in_b = %0p",wr_itm.in_a,wr_itm.in_b),UVM_HIGH)
 
             finish_item(wr_itm);
         end

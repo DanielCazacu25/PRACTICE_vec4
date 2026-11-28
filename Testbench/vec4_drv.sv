@@ -41,12 +41,20 @@ class vec4_drv extends uvm_driver #(vec4_wr_itm);
 
     task inf_assignments(vec4_wr_itm itm);
 
-        drv_inf.drv_cb.in_a <= itm.in_a;
-        drv_inf.drv_cb.in_b <= itm.in_b;
+        logic [3:0][15:0] a_copy;
+        logic [3:0][15:0] b_copy;
+
+        for(int i = 0; i <= 3; i++) begin
+            a_copy[i] = itm.in_a[i];
+            b_copy[i] = itm.in_b[i];
+        end
+
+        drv_inf.drv_cb.in_a <= a_copy;
+        drv_inf.drv_cb.in_b <= b_copy;
         drv_inf.drv_cb.in_tag <= counter;
         itm.in_tag = counter;
         counter++;
-        
+
     endtask
 
     task drv_task(vec4_wr_itm itm);

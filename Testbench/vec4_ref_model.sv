@@ -6,8 +6,8 @@ class vec4_ref_model;
         bit exp_sat;
     } exp_pkg;
 
-    static function exp_pkg vec4_reference(in_type [3:0] in_a, in_type [3:0] in_b);
-
+    static function exp_pkg vec4_reference(in_type in_a[4], in_type in_b[4]);
+    
         bit signed [33:0] Sum;
         bit signed [25:0] Round;
         exp_pkg pkg;

@@ -51,8 +51,10 @@ class vec4_wr_mon extends uvm_monitor;
             if(!current_rst)
                 counter = 0;
             if(current_rst && mon_inf.mon_cb.in_valid) begin
-                wr_itm.in_a = mon_inf.mon_cb.in_a;
-                wr_itm.in_b = mon_inf.mon_cb.in_b;
+                for(int i = 0; i <= 3; i++) begin
+                    wr_itm.in_a[i] = mon_inf.mon_cb.in_a[i];
+                    wr_itm.in_b[i] = mon_inf.mon_cb.in_b[i];
+                end
                 wr_itm.in_tag = mon_inf.mon_cb.in_tag;
                 wr_itm.gap = counter;
                 counter = 0;
