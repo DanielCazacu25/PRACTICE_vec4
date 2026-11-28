@@ -45,12 +45,12 @@ module vec4_sva
         !$isunknown(out_valid);
     endproperty
 
-    A1: assert property (low_valid_during_reset)        else $error("A1: out_valid != 0 during reset");
-    A2: assert property (no_high_lost_transaction)      else $error("A2: in_valid not followed by out_valid after 3 cycles");
-    A3: assert property (no_low_lost_transaction)       else $error("A3: out_valid without in_valid 3 cycles earlier");
-    A4: assert property (no_unexpected_data_after_reset) else $error("A4: out_valid during the 3 cycles after reset release");
-    A5: assert property (equal_tag_after_three_cycles)  else $error("A5: out_tag does not match in_tag from 3 cycles earlier");
-    A6: assert property (defined_valid_after_reset)     else $error("A6: out_valid is X/Z after reset");
+    A1: assert property (low_valid_during_reset)        else $error("[SVA] A1: out_valid != 0 during reset");
+    A2: assert property (no_high_lost_transaction)      else $error("[SVA] A2: in_valid not followed by out_valid after 3 cycles");
+    A3: assert property (no_low_lost_transaction)       else $error("[SVA] A3: out_valid without in_valid 3 cycles earlier");
+    A4: assert property (no_unexpected_data_after_reset) else $error("[SVA] A4: out_valid during the 3 cycles after reset release");
+    A5: assert property (equal_tag_after_three_cycles)  else $error("[SVA] A5: out_tag does not match in_tag from 3 cycles earlier");
+    A6: assert property (defined_valid_after_reset)     else $error("[SVA] A6: out_valid is X/Z after reset");
 
     C1: cover property (@(posedge clk) in_valid ##[1:2] !rst_n);
     C2: cover property (@(posedge clk) in_valid ##1 in_valid);

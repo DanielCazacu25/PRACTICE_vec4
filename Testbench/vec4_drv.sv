@@ -54,6 +54,14 @@ class vec4_drv extends uvm_driver #(vec4_wr_itm);
         bit [63:0] temp_a, temp_b;
         bit [3:0] temp_tag;
         bit reset_occured = 0;
+        repeat(itm.before_reset) begin
+            @(drv_inf.drv_cb);
+            drv_inf.drv_cb.in_valid <= 0;
+            if(!std::randomize(temp_a,temp_b,temp_tag))
+                `uvm_error(get_type_name(),"Error while trying to randomize")
+            drv_inf.drv_cb.in_a <= temp_a;
+            drv_inf.drv_cb.in_b <= temp_b;
+        end
         if(itm.random_reset == 1) begin
 
             @(drv_inf.drv_cb);

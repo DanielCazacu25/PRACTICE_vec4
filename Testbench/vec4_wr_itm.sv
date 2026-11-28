@@ -12,6 +12,8 @@ class vec4_wr_itm extends uvm_sequence_item;
     logic [3:0] in_tag;
     bit is_reset;
     int gap;
+    shortint before_reset = 0;
+
 
     `uvm_object_utils(vec4_wr_itm)
 

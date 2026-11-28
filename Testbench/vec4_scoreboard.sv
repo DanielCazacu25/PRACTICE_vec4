@@ -8,7 +8,7 @@ class vec4_scoreboard extends uvm_scoreboard;
 
     `uvm_component_utils(vec4_scoreboard)
 
-    int pass_count, fail_count, nr_elem;
+    int pass_count, fail_count, nr_elem, flushed;
     
     vec4_ref_model :: exp_pkg results_queue[$];
 
@@ -35,6 +35,8 @@ class vec4_scoreboard extends uvm_scoreboard;
         fail_count = 0;
 
         nr_elem = 0;
+
+        flushed = 0;
       
     endfunction
 
@@ -42,8 +44,12 @@ class vec4_scoreboard extends uvm_scoreboard;
 
     vec4_ref_model :: exp_pkg struct_inst;
 
-        if(item.is_reset)
+        if(item.is_reset) begin
+
+            flushed += results_queue.size();
             results_queue.delete();
+
+        end
 
         else begin
             
@@ -92,9 +98,10 @@ class vec4_scoreboard extends uvm_scoreboard;
     endfunction
 
     function void report_phase(uvm_phase phase);
-
+        
         `uvm_info(get_type_name(), $sformatf("========== SUMMARY =========="), UVM_LOW)
-        `uvm_info(get_type_name(), $sformatf("Transactions: %0d", pass_count + fail_count), UVM_LOW)
+        `uvm_info(get_type_name(), $sformatf("Transactions: %0d", pass_count + fail_count + flushed), UVM_LOW)
+        `uvm_info(get_type_name(), $sformatf("Number of flushed transactions: %0d", flushed), UVM_LOW)
         `uvm_info(get_type_name(), $sformatf("Nr. of elements remained in queue: %0d",nr_elem),UVM_LOW)
         if(!fail_count && !nr_elem)
             `uvm_info(get_type_name(), $sformatf("Test PASSED with 0 FAILS"),UVM_LOW)
