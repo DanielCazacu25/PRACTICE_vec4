@@ -15,6 +15,14 @@ module vec4_sva
     input logic out_sat
     );
 
+    always @(negedge rst_n) begin
+        #1ps;
+        assert(!out_valid) else $error("[SVA] A7: out_valid not 0 after async reset");
+        assert(!out_sat) else $error("[SVA] A8: out_sat not 0 after async reset");
+        assert(!out_tag) else $error("[SVA] A9: out_tag not 0 after async reset");
+        assert(!out_result) else $error("[SVA] A10: out_result not 0 after async reset");
+    end
+
     property low_valid_during_reset;
         @(posedge clk) !rst_n |-> !out_valid;
     endproperty

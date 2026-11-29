@@ -27,7 +27,12 @@ class vec4_drv extends uvm_driver #(vec4_wr_itm);
 
     task reset(int nr_cycles);
 
-        drv_inf.drv_cb.rst_n <= 0;
+        shortint rst_actv;
+
+        if(!std::randomize(rst_actv) with {rst_actv inside {[1:9]};})
+            `uvm_error(get_type_name(),"Error while trying to randomize")
+        #(rst_actv * 1ns);
+        drv_inf.rst_n <= 0;
         drv_inf.drv_cb.in_valid <= 0;
 
         repeat(nr_cycles) begin
@@ -35,7 +40,8 @@ class vec4_drv extends uvm_driver #(vec4_wr_itm);
         end
 
         @(drv_inf.drv_cb);
-        drv_inf.drv_cb.rst_n <= 1;
+        #1ns;
+        drv_inf.rst_n <= 1;
         
     endtask
 

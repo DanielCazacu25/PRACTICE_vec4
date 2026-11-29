@@ -13,7 +13,7 @@ logic out_sat;
 
 clocking drv_cb @(posedge clk);
     default input #1step output #1;
-    output in_a, in_b, in_tag, in_valid, rst_n;
+    output in_a, in_b, in_tag, in_valid;
     input  out_valid, out_sat, out_tag, out_result;
 endclocking
 
@@ -22,7 +22,7 @@ clocking mon_cb @(posedge clk);
     input out_tag, out_result, out_valid, in_a, in_b, in_tag, in_valid, out_sat, rst_n;
 endclocking
 
-modport DRIVER(clocking drv_cb);
+modport DRIVER(clocking drv_cb, output rst_n);
 modport MONITOR(clocking mon_cb);
     
 endinterface
