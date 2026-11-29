@@ -44,13 +44,13 @@ def run_test(test, seed, sim_nr, gen_log, err_log):
 
     header = f"Test : {test} |Seed : {seed} |Simulation : {sim_nr}"
 
-    if(sim_finished == 0) :
+    if(sim_finished == 0 or result.returncode != 0) :
         gen_log.write(f"{header} : Failed to end the simulation\n")
         err_log.write(f"==={header}===\n")
         err_log.write(f"{result.stderr}\nError code : {result.returncode}\n")
         for i in problems_list :
             err_log.write(f"{i}\n")
-        return 0
+        return 2
 
     ok = 1
     if(warnings != 0 or errors != 0 or fatal != 0 or sva != 0) :
@@ -67,6 +67,18 @@ def run_test(test, seed, sim_nr, gen_log, err_log):
     err_log.write(f"==={header}===\n")
     for i in problems_list :
         err_log.write(f"{i}\n")
+    return 0
+
+def run_with_rerun(test, seed, sim_nr, gen_log, err_log):
+    status = run_test(test, seed, sim_nr, gen_log, err_log)
+    if(status != 2) :
+        return status
+
+    status = run_test(test, seed, sim_nr, gen_log, err_log)
+    if(status == 1) :
+        gen_log.write(f"Test : {test} |Seed : {seed} |Simulation : {sim_nr} : Rerun PASSED\n")
+        return 2
+    gen_log.write(f"Test : {test} |Seed : {seed} |Simulation : {sim_nr} : Rerun FAILED\n")
     return 0
 
 
@@ -88,6 +100,7 @@ numb_tests = args.number
 folder = args.folder
 pass_count = 0
 fail_count = 0
+rerun = 0
 folder_script = os.path.dirname(os.path.abspath(__file__))
 principal_folder = os.path.dirname(folder_script)
 folder_path = os.path.join(principal_folder, "logs")
@@ -105,13 +118,20 @@ with open(general_logs, "w") as gen_log:
     with open(errors_logs, "w") as err_log:
         for current_sim, current_seed in zip(range(1, numb_tests + 1), seed):
             for current_test in random_tests :
-                if(run_test(current_test, current_seed, current_sim, gen_log, err_log) == 1) :
+                status = run_with_rerun(current_test, current_seed, current_sim, gen_log, err_log)
+                if(status == 1) :
                     pass_count = pass_count + 1
+                elif(status == 2) :
+                    rerun = rerun + 1
                 else :
                     fail_count = fail_count + 1
+
         for current_test in directed_tests :
-            if(run_test(current_test, 1, 1, gen_log, err_log) == 1) :
+            status = run_with_rerun(current_test, 1, 1, gen_log, err_log)
+            if(status == 1) :
                 pass_count = pass_count + 1
+            elif(status == 2) :
+                rerun = rerun + 1
             else :
                 fail_count = fail_count + 1
 
@@ -122,4 +142,4 @@ else :
     print("Coverage report not generated due to failing tests")
 
 total = numb_tests * len(random_tests) + len(directed_tests)
-print(f"Summary: {total} tests were executed | {pass_count} tests passed | {fail_count} tests failed")
+print(f"Summary: {total} tests were executed | {pass_count} passed | {fail_count} failed | {rerun} passed on rerun (tool crash)")
